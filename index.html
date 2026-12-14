@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171044">
+  <meta name="description" content="Memorama deportivo de Actívate + Chimal con Cecyto.">
+  <title>Cecyto Memorama | Actívate + Chimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900;1000&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/game-theme.css">
+  <link rel="stylesheet" href="css/start-screen.css">
+</head>
+<body>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <section class="start-screen" id="startScreen" aria-label="Pantalla de inicio del memorama">
+    <div class="start-card">
+      <picture class="start-art">
+        <source media="(max-width: 650px)" srcset="assets/cecyto-memorama-portada-mobile.png">
+        <img src="assets/cecyto-memorama-portada.png" alt="Fondo del memorama con Cecyto y el estadio deportivo.">
+      </picture>
+      <div class="start-content">
+        <button class="start-button" id="startButton" type="button">INICIO <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </section>
+  <div class="app" id="gameApp" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Actívate más Chimal, inicio">
+        <span class="brand-icon">🐆</span><span>ACTÍVATE <i>+</i> CHIMAL</span>
+      </a>
+      <div class="top-actions">
+        <span class="edition">EL RETO DE CECYTO</span>
+        <button class="icon-btn" id="soundToggle" type="button" aria-label="Desactivar sonido" aria-pressed="true" title="Desactivar sonido">
+          <svg class="sound-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 10v4h3l5 4V6l-5 4H4Z" fill="currentColor"/>
+            <path class="sound-waves" d="M15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"/>
+            <path class="sound-mute" d="m15.5 9 5 6m0-6-5 6"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-shell">
+      <aside class="left-rail" aria-label="Presentación del juego">
+        <section class="mission-panel" aria-label="Progreso de la ronda">
+          <div class="section-heading">
+            <div><span class="eyebrow dark-eyebrow">TU MISIÓN</span><h2 id="roundHeading">Ronda 1: encuentra las 8 parejas</h2></div>
+            <div class="level-chip"><span class="pulse"></span> <span id="roundLabel">RONDA 1 DE 2</span></div>
+          </div>
+          <div class="progress-meta"><span id="progressText">PROGRESO 0%</span><span id="progressCount">0 de 8 parejas</span></div>
+          <div class="progress-track" role="progressbar" aria-label="Progreso de la ronda" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0" id="progressTrack"><span id="progressBar"></span></div>
+        </section>
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="eyebrow"><span class="spark">✦</span> JUEGA · RECUERDA · ACTÍVATE</span>
+            <h1>MEMORAMA<br><span>DEPORTIVO</span></h1>
+            <p>¡Encuentra las parejas y demuestra tu memoria!</p>
+            <div class="hero-tags"><span>⚡ 16 ilustraciones</span><span>🧠 2 rondas</span></div>
+          </div>
+          <div class="mascot-wrap">
+            <div class="mascot-orbit orbit-a"></div><div class="mascot-orbit orbit-b"></div>
+            <div class="mascot" role="img" aria-label="Cecyto, jaguar"><span class="mascot-emoji" aria-hidden="true">🐆</span><img class="mascot-mobile-image" src="assets/cecyto-jaguar-mobile.png" alt=""></div>
+            <span class="mascot-bubble">¡Tú puedes!</span>
+            <span class="mascot-star star-a">✦</span><span class="mascot-star star-b">✧</span>
+          </div>
+        </section>
+        <p class="rules"><b>¿Cómo se juega?</b> Comienzas con 3 oportunidades. Cada pareja correcta te regala una oportunidad extra.</p>
+      </aside>
+
+      <div class="game-content">
+        <section class="game-area" aria-label="Tablero de memorama">
+          <div class="board" id="board" aria-label="Tablero de memorama"></div>
+        </section>
+
+        <aside class="right-rail" aria-label="Estadísticas y controles">
+          <section class="dashboard" aria-label="Estadísticas de la partida">
+            <article class="metric metric-moves"><span class="metric-icon">👣</span><div><small>MOVIMIENTOS</small><strong id="moves">0</strong></div></article>
+            <article class="metric metric-time"><span class="metric-icon">⏱️</span><div><small>TIEMPO</small><strong id="time">00:00</strong></div></article>
+            <article class="metric metric-chances"><span class="metric-icon">💛</span><div><small>OPORTUNIDADES</small><strong id="chances">3</strong></div></article>
+            <article class="metric metric-pairs"><span class="metric-icon">🏅</span><div><small>PAREJAS</small><strong id="pairs">0/8</strong></div></article>
+          </section>
+          <div class="feedback" id="status" aria-live="polite"><span class="feedback-icon">💡</span><span>Toca dos tarjetas para encontrar una pareja.</span></div>
+          <img class="prize-banner" src="assets/mazapan-banner.png" alt="Demuestra tu memoria y gana un mazapán">
+          <div class="toolbar">
+            <button class="tool-btn menu-btn" id="menuBtn" type="button" aria-label="Volver al menú"><span>⌂</span><span><b>Menú</b><small>Volver al inicio</small></span></button>
+            <button class="tool-btn hint-btn" id="hintBtn" type="button"><span>✨</span><span><b>Una pista</b><small>Revela por un momento</small></span></button>
+            <button class="tool-btn restart-btn" id="restart" type="button"><span>↻</span><span><b>Reiniciar</b><small>Comenzar de nuevo</small></span></button>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <footer>ACTÍVATE + CHIMAL <span>•</span> ¡Cecyto confía en ti! 🐆</footer>
+  </div>
+
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal">
+      <div class="confetti" aria-hidden="true">✦　✧　✦</div>
+      <div class="result-icon" id="resultEmoji">🏆🐆</div>
+      <span class="eyebrow dark-eyebrow" id="resultEyebrow">MISIÓN COMPLETADA</span>
+      <h2 id="resultTitle" tabindex="-1">¡Felicidades, ganaste!</h2>
+      <p id="resultText">Encontraste todas las parejas deportivas.</p>
+      <div class="result-stats"><div><small>TIEMPO</small><b id="finalTime">00:00</b></div><div><small>MOVIMIENTOS</small><b id="finalMoves">0</b></div></div>
+      <div class="prize" id="prize">🍬 ¡Ganaste un mazapán! 🍬</div>
+      <button class="play-btn" id="playAgain" type="button">JUGAR OTRA VEZ <span>↗</span></button>
+    </div>
+  </div>
+  <script src="js/script.js"></script>
+</body>
+</html>
