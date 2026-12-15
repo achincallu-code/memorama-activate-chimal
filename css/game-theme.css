@@ -35,6 +35,8 @@ body:after{
 .icon-btn.is-muted .sound-waves{display:none}
 .icon-btn.is-muted .sound-mute{display:block;stroke:#ffd3ec}
 .icon-btn:focus-visible,.tool-btn:focus-visible,.play-btn:focus-visible,.card:focus-visible{outline-color:#42edff}
+button{-webkit-tap-highlight-color:transparent}
+button:focus:not(:focus-visible){outline:none}
 .game-shell{
   background:linear-gradient(145deg,#0b1033f5,#11123ff5 58%,#0a1c3df5);
   color:#f4f7ff;
