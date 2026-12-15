@@ -530,14 +530,17 @@ footer{margin:0;font-size:.62rem}
   .tool-btn small{font-size:.56rem}
 }
 @media(min-width:661px) and (max-width:900px) and (min-height:750px) and (max-height:1150px) and (min-aspect-ratio:4/5) and (max-aspect-ratio:19/20){
-  body{
-    background:
-      radial-gradient(ellipse at 16% 12%,rgba(150,72,255,.38),transparent 40%),
-      radial-gradient(ellipse at 86% 72%,rgba(35,154,255,.35),transparent 44%),
-      radial-gradient(ellipse at 50% 52%,rgba(76,80,224,.16),transparent 60%),
-      linear-gradient(145deg,#170d38,#101943 54%,#081b35);
+  body{background:#05071e}
+  body:before{
+    background:url("../assets/cecyto-memorama-fondo-foldable.png") center/cover no-repeat;
+    filter:blur(12px) brightness(.48);
+    transform:scale(1.04);
   }
-  body:before,body:after{display:none}
+  body:after{
+    background:
+      linear-gradient(180deg,rgba(8,9,38,.18),rgba(6,8,34,.5)),
+      url("../assets/cecyto-memorama-fondo-foldable.png") center/contain no-repeat;
+  }
 }
 @media(orientation:landscape) and (max-width:1600px) and (any-pointer:coarse){
   .portrait-notice{
@@ -561,12 +564,15 @@ footer{margin:0;font-size:.62rem}
 }
 @media(orientation:landscape) and (min-width:661px) and (max-width:1000px) and (min-height:540px) and (max-height:900px) and (min-aspect-ratio:1/1) and (max-aspect-ratio:4/3){
   .portrait-notice{display:none}
-  body{
-    background:
-      radial-gradient(ellipse at 16% 12%,rgba(150,72,255,.38),transparent 40%),
-      radial-gradient(ellipse at 86% 72%,rgba(35,154,255,.35),transparent 44%),
-      radial-gradient(ellipse at 50% 52%,rgba(76,80,224,.16),transparent 60%),
-      linear-gradient(145deg,#170d38,#101943 54%,#081b35);
+  body{background:#05071e}
+  body:before{
+    background:url("../assets/cecyto-memorama-fondo-foldable.png") center/cover no-repeat;
+    filter:blur(12px) brightness(.48);
+    transform:scale(1.04);
   }
-  body:before,body:after{display:none}
+  body:after{
+    background:
+      linear-gradient(180deg,rgba(8,9,38,.18),rgba(6,8,34,.5)),
+      url("../assets/cecyto-memorama-fondo-foldable.png") center/contain no-repeat;
+  }
 }
