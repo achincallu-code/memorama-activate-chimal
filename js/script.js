@@ -20,6 +20,9 @@ const board = document.getElementById("board");
 const $ = id => document.getElementById(id);
 const INITIAL_OPPORTUNITIES = 3;
 const MAX_HINTS = 3;
+const MELODY_NOTES = [392,494,587,494,440,523,659,587,494,587,659,784,659,587,494,392];
+const BASS_NOTES = [196,130.81,164.81,146.83];
+const MELODY_BEAT = 0.36;
 const HAPTIC_PATTERNS = {
   tap: 12,
   button: 10,
@@ -33,6 +36,7 @@ let first = null, second = null, locked = false, opportunities = INITIAL_OPPORTU
 let hints = MAX_HINTS;
 let pairs = 0, moves = 0, seconds = 0, clock = null, mismatchTimer = null, completionTimer = null;
 let hintTimer = null, started = false;
+let musicContext = null, musicMaster = null, musicTimer = null, musicPlaying = false, melodyStep = 0;
 let lastGameSports = [];
 const PAIR_COUNT = 8;
 
@@ -73,6 +77,58 @@ function showConfetti(){
 }
 function vibrate(pattern){
   if(typeof navigator.vibrate==="function")navigator.vibrate(pattern);
+}
+function updateMusicButton(){
+  const button=$("soundToggle");
+  button.classList.toggle("is-muted",!musicPlaying);
+  button.setAttribute("aria-label",musicPlaying?"Desactivar melodía":"Activar melodía");
+  button.setAttribute("aria-pressed",String(musicPlaying));
+  button.title=musicPlaying?"Desactivar melodía":"Activar melodía";
+}
+function playMusicTone(frequency,duration,volume,waveform){
+  const oscillator=musicContext.createOscillator();
+  const envelope=musicContext.createGain();
+  const startAt=musicContext.currentTime;
+  oscillator.type=waveform;
+  oscillator.frequency.setValueAtTime(frequency,startAt);
+  envelope.gain.setValueAtTime(.0001,startAt);
+  envelope.gain.exponentialRampToValueAtTime(volume,startAt+.025);
+  envelope.gain.exponentialRampToValueAtTime(.0001,startAt+duration);
+  oscillator.connect(envelope);envelope.connect(musicMaster);
+  oscillator.onended=()=>{oscillator.disconnect();envelope.disconnect();};
+  oscillator.start(startAt);oscillator.stop(startAt+duration+.01);
+}
+function scheduleMelodyNote(){
+  if(!musicPlaying||!musicContext||!musicMaster)return;
+  const step=melodyStep;
+  playMusicTone(MELODY_NOTES[step],MELODY_BEAT*.82,.12,"sine");
+  if(step%4===0)playMusicTone(BASS_NOTES[step/4],MELODY_BEAT*3.5,.035,"triangle");
+  melodyStep=(step+1)%MELODY_NOTES.length;
+  musicTimer=setTimeout(scheduleMelodyNote,MELODY_BEAT*1000);
+}
+function stopMusic(){
+  musicPlaying=false;
+  clearTimeout(musicTimer);musicTimer=null;
+  if(musicMaster&&musicContext){
+    const master=musicMaster;
+    const now=musicContext.currentTime;
+    master.gain.cancelScheduledValues(now);
+    master.gain.setTargetAtTime(.0001,now,.025);
+    musicMaster=null;
+    setTimeout(()=>master.disconnect(),150);
+  }
+  updateMusicButton();
+}
+async function toggleMusic(){
+  if(musicPlaying){stopMusic();return;}
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass){setStatus("Este navegador no admite la melodía.","⚠️");return;}
+  if(!musicContext)musicContext=new AudioContextClass();
+  if(musicContext.state==="suspended")await musicContext.resume();
+  musicMaster=musicContext.createGain();
+  musicMaster.gain.setValueAtTime(.45,musicContext.currentTime);
+  musicMaster.connect(musicContext.destination);
+  musicPlaying=true;melodyStep=0;updateMusicButton();scheduleMelodyNote();
 }
 function setStatus(message,icon="💡"){$("status").innerHTML=`<span class="feedback-icon">${icon}</span><span>${message}</span>`;}
 function formatTime(value){return `${String(Math.floor(value/60)).padStart(2,"0")}:${String(value%60).padStart(2,"0")}`;}
@@ -197,7 +253,13 @@ $("menuBtn").addEventListener("click",()=>{
   $("startButton").focus();
 });
 $("hintBtn").addEventListener("click",showHint);
-$("soundToggle").addEventListener("click",()=>vibrate(HAPTIC_PATTERNS.button));
+$("soundToggle").addEventListener("click",()=>{
+  vibrate(HAPTIC_PATTERNS.button);
+  toggleMusic().catch(error=>{
+    console.error("No se pudo activar la melodía.",error);
+    setStatus("No se pudo reproducir la melodía. Revisa el audio del dispositivo.","⚠️");
+  });
+});
 $("startButton").addEventListener("click",()=>{
   vibrate(HAPTIC_PATTERNS.button);
   $("startScreen").hidden=true;
