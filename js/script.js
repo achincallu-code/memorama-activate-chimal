@@ -19,6 +19,7 @@ const sports = [
 const board = document.getElementById("board");
 const $ = id => document.getElementById(id);
 const INITIAL_OPPORTUNITIES = 3;
+const MAX_HINTS = 3;
 const HAPTIC_PATTERNS = {
   tap: 12,
   button: 10,
@@ -30,6 +31,7 @@ const HAPTIC_PATTERNS = {
   victory: [30,45,60]
 };
 let first = null, second = null, locked = false, opportunities = INITIAL_OPPORTUNITIES;
+let hints = MAX_HINTS;
 let pairs = 0, totalPairsFound = 0, moves = 0, seconds = 0, clock = null, mismatchTimer = null, completionTimer = null;
 let hintTimer = null, roundTransitionTimer = null, soundOn = true, started = false;
 let round = 1, rounds = [], firstRoundCompleted = false;
@@ -65,6 +67,11 @@ function updateStats(){
   $("progressBar").style.width=`${pairs/PAIRS_PER_ROUND*100}%`;
   $("progressTrack").setAttribute("aria-valuenow",pairs);
 }
+function updateHintControl(){
+  $("hintCount").textContent=hints;
+  $("hintBtn").disabled=locked||hints===0;
+  $("hintBtn").setAttribute("aria-label",`Usar una pista. ${hints} disponibles.`);
+}
 function startClock(){
   if(clock) clearInterval(clock);
   clock=setInterval(()=>{seconds++;$("time").textContent=formatTime(seconds);},1000);
@@ -79,14 +86,15 @@ function makeCard(item,index){
 }
 function startGame(){
   clearTimeout(mismatchTimer);clearTimeout(hintTimer);clearTimeout(roundTransitionTimer);clearTimeout(completionTimer);if(clock)clearInterval(clock);
-  first=second=null;locked=false;opportunities=INITIAL_OPPORTUNITIES;pairs=0;totalPairsFound=0;moves=0;seconds=0;started=false;round=1;firstRoundCompleted=false;
+  first=second=null;locked=false;opportunities=INITIAL_OPPORTUNITIES;hints=MAX_HINTS;pairs=0;totalPairsFound=0;moves=0;seconds=0;started=false;round=1;firstRoundCompleted=false;
   const shuffledSports=shuffle(sports);
   rounds=[shuffledSports.slice(0,PAIRS_PER_ROUND),shuffledSports.slice(PAIRS_PER_ROUND)];
-  $("overlay").classList.remove("show");$("hintBtn").disabled=false;$("playAgain").hidden=false;
+  $("overlay").classList.remove("show");$("playAgain").hidden=false;
   renderRound();
 }
 function renderRound(){
   first=second=null;locked=false;pairs=0;
+  updateHintControl();
   $("roundHeading").textContent=`Ronda ${round}: encuentra las ${PAIRS_PER_ROUND} parejas`;
   $("roundLabel").textContent=`RONDA ${round} DE 2`;
   $("progressTrack").setAttribute("aria-valuemax",PAIRS_PER_ROUND);
@@ -104,43 +112,47 @@ function flip(card){
   second=card;moves++;updateStats();
   if(first.dataset.name===second.dataset.name){
     first.classList.add("matched");second.classList.add("matched");
-    first.disabled=second.disabled=true;pairs++;totalPairsFound++;opportunities++;beep(760,.13);vibrate(HAPTIC_PATTERNS.match);
-    first=second=null;updateStats();setStatus("¡Pareja encontrada! Ganaste +1 oportunidad.","✨");
+    first.disabled=second.disabled=true;pairs++;totalPairsFound++;opportunities++;
+    const earnedHint=hints<MAX_HINTS;
+    if(earnedHint)hints++;
+    beep(760,.13);vibrate(HAPTIC_PATTERNS.match);
+    first=second=null;updateStats();updateHintControl();
+    setStatus(earnedHint?"¡Pareja encontrada! Ganaste +1 oportunidad y +1 pista.":"¡Pareja encontrada! Ganaste +1 oportunidad; tienes el máximo de 3 pistas.","✨");
     if(pairs===PAIRS_PER_ROUND){
-      locked=true;
+      locked=true;updateHintControl();
       if(round===1){firstRoundCompleted=true;completionTimer=setTimeout(showRoundComplete,650);}
       else {clearInterval(clock);completionTimer=setTimeout(()=>finish(true),650);}
     }
   }else{
-    opportunities=Math.max(0,opportunities-1);updateStats();locked=true;beep(220,.16);vibrate(HAPTIC_PATTERNS.mismatch);
+    opportunities=Math.max(0,opportunities-1);updateStats();locked=true;updateHintControl();beep(220,.16);vibrate(HAPTIC_PATTERNS.mismatch);
     setStatus(opportunities===0?"¡Última oportunidad!":"¡Casi! Fíjate bien en las tarjetas.","👀");
     mismatchTimer=setTimeout(()=>{
       if(opportunities===0){finish(false);return;}
       [first,second].forEach(c=>{c.classList.remove("revealed");c.setAttribute("aria-pressed","false");c.setAttribute("aria-label","Tarjeta oculta");});
-      first=second=null;locked=false;setStatus("¡Sigue intentando! Cecyto va contigo.","🐆");
+      first=second=null;locked=false;updateHintControl();setStatus("¡Sigue intentando! Cecyto va contigo.","🐆");
     },850);
   }
 }
 function showHint(){
-  if(locked||$("hintBtn").disabled)return;
+  if(locked||hints===0)return;
   const hidden=[...board.querySelectorAll(".card:not(.revealed):not(.matched)")];
   if(hidden.length<2){setStatus("Ya casi terminas. ¡Tú puedes!","🏆");return;}
   const name=hidden[0].dataset.name;
   const pair=hidden.filter(c=>c.dataset.name===name).slice(0,2);
   if(pair.length!==2)return;
-  $("hintBtn").disabled=true;locked=true;
+  hints--;locked=true;updateHintControl();
   pair.forEach(c=>{c.classList.add("revealed","hinted");c.setAttribute("aria-label",c.dataset.name);});
   setStatus("¡Pista activada! Observa estas dos tarjetas.","✨");beep(650,.12);vibrate(HAPTIC_PATTERNS.hint);
   hintTimer=setTimeout(()=>{
     pair.forEach(c=>{c.classList.remove("revealed","hinted");c.setAttribute("aria-label","Tarjeta oculta");});
-    locked=false;$("hintBtn").disabled=false;setStatus("Ahora encuentra la pareja por tu cuenta.","🧠");
+    locked=false;updateHintControl();setStatus("Ahora encuentra la pareja por tu cuenta.","🧠");
   },1250);
 }
 function finish(won){
   const victory=won&&firstRoundCompleted&&round===2&&pairs===PAIRS_PER_ROUND&&totalPairsFound===PAIRS_PER_ROUND*2&&opportunities>0;
   clearTimeout(completionTimer);clearTimeout(roundTransitionTimer);
   vibrate(victory?HAPTIC_PATTERNS.victory:HAPTIC_PATTERNS.mismatch);
-  locked=true;if(clock)clearInterval(clock);
+  locked=true;updateHintControl();if(clock)clearInterval(clock);
   $("resultEmoji").textContent=victory?"🏆🐆":"💪🐆";
   $("resultEyebrow").textContent=victory?"MISIÓN COMPLETADA":"RETO TERMINADO";
   $("resultTitle").textContent=victory?"¡COMPLETASTE LAS 2 RONDAS!":"¡Buen intento!";

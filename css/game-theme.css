@@ -113,6 +113,9 @@ body:after{
 .tool-btn:active{transform:scale(.98)}
 .tool-btn small{color:#fff;text-shadow:0 1px 3px #170526bb}
 .hint-btn,.restart-btn,.menu-btn{min-height:clamp(48px,6.4vh,58px);border:1px solid #fff9d1;border-radius:clamp(18px,2vw,24px);background:linear-gradient(155deg,#fff9d0 0%,#ffe779 20%,#ffc33a 62%,#ff9b27 100%);color:#4b2862;box-shadow:inset 0 2px 0 #ffffffed,inset 0 -2px 0 #d9851d99,0 7px 0 #bf741d,0 12px 22px #8c4c1e66,0 0 20px #ffd84daa;text-shadow:none;overflow:hidden}
+.hint-count{display:inline-grid;min-width:1.35em;height:1.35em;place-items:center;margin-left:3px;padding:0 .2em;border-radius:99px;background:#fff9d9;color:#684078;font-size:.75em;line-height:1}
+.hint-btn:disabled{cursor:not-allowed;filter:saturate(.7);opacity:.7}
+.portrait-notice{display:none}
 .menu-btn{display:none}
 .hint-btn small,.restart-btn small,.menu-btn small{color:#65466d;text-shadow:none}
 .hint-btn>span:first-child,.restart-btn>span:first-child,.menu-btn>span:first-child{display:grid;width:34px;height:34px;flex:0 0 34px;place-items:center;border:1px solid #fff9d5;border-radius:12px;background:linear-gradient(145deg,#fff5be,#ffc02f);box-shadow:inset 0 1px 0 #fff,0 3px 8px #91511c55;color:#6b3a71;text-shadow:0 1px 2px #fff9;font-size:1.25rem}
@@ -535,4 +538,24 @@ footer{margin:0;font-size:.62rem}
       linear-gradient(145deg,#170d38,#101943 54%,#081b35);
   }
   body:before,body:after{display:none}
+}
+@media(orientation:landscape) and (max-width:1600px) and (any-pointer:coarse){
+  .portrait-notice{
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:grid;
+    place-items:center;
+    padding:24px;
+    background:
+      radial-gradient(ellipse at 18% 20%,rgba(150,72,255,.48),transparent 48%),
+      radial-gradient(ellipse at 82% 78%,rgba(35,154,255,.42),transparent 50%),
+      linear-gradient(145deg,#170d38,#101943 54%,#081b35);
+    color:#fff;
+    text-align:center;
+  }
+  .portrait-notice-card{width:min(440px,100%);padding:30px 26px;border:1px solid #ffffff36;border-radius:28px;background:#1019439c;box-shadow:0 18px 56px #05051c88;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .portrait-notice-icon{display:block;font-size:3rem}
+  .portrait-notice h2{margin:12px 0 8px;font-size:clamp(1.4rem,4vw,2rem)}
+  .portrait-notice p{margin:0;color:#e3e8ff;font-size:1rem;line-height:1.5}
 }

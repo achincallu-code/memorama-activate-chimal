@@ -67,7 +67,7 @@
             <span class="mascot-star star-a">✦</span><span class="mascot-star star-b">✧</span>
           </div>
         </section>
-        <p class="rules"><b>¿Cómo se juega?</b> Comienzas con 3 oportunidades. Cada pareja correcta te regala una oportunidad extra.</p>
+        <p class="rules"><b>¿Cómo se juega?</b> Comienzas con 3 oportunidades y 3 pistas. Cada pareja correcta te da una oportunidad y repone una pista si tienes menos de 3.</p>
       </aside>
 
       <div class="game-content">
@@ -85,7 +85,7 @@
           <div class="feedback" id="status" aria-live="polite"><span class="feedback-icon">💡</span><span>Toca dos tarjetas para encontrar una pareja.</span></div>
           <div class="toolbar">
             <button class="tool-btn menu-btn" id="menuBtn" type="button" aria-label="Volver al menú"><span>⌂</span><span><b>Menú</b><small>Volver al inicio</small></span></button>
-            <button class="tool-btn hint-btn" id="hintBtn" type="button"><span>✨</span><span><b>Una pista</b><small>Revela por un momento</small></span></button>
+            <button class="tool-btn hint-btn" id="hintBtn" type="button"><span>✨</span><span><b>Una pista <span class="hint-count" id="hintCount">3</span></b><small>Revela por un momento</small></span></button>
             <button class="tool-btn restart-btn" id="restart" type="button"><span>↻</span><span><b>Reiniciar</b><small>Comenzar de nuevo</small></span></button>
           </div>
         </aside>
@@ -104,6 +104,13 @@
       <div class="result-stats"><div><small>TIEMPO</small><b id="finalTime">00:00</b></div><div><small>MOVIMIENTOS</small><b id="finalMoves">0</b></div></div>
       <div class="prize" id="prize">🍬 ¡Ganaste un mazapán! 🍬</div>
       <button class="play-btn" id="playAgain" type="button">JUGAR OTRA VEZ <span>↗</span></button>
+    </div>
+  </div>
+  <div class="portrait-notice" role="status" aria-live="polite">
+    <div class="portrait-notice-card">
+      <span class="portrait-notice-icon" aria-hidden="true">📱↻</span>
+      <h2>Juega en vertical</h2>
+      <p>Esta vista está diseñada para jugarse en vertical. Gira tu dispositivo para continuar.</p>
     </div>
   </div>
   <script src="js/script.js"></script>
