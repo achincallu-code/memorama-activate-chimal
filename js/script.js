@@ -52,6 +52,25 @@ function clearGameTimers(){
   clearTimeout(mismatchTimer);clearTimeout(hintTimer);clearTimeout(completionTimer);
   if(clock){clearInterval(clock);clock=null;}
 }
+function showConfetti(){
+  const rain=$("confettiRain");
+  rain.replaceChildren();
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const colors=["#ffcf33","#15d7ff","#a855f7","#ff5f79","#62e6a7","#ffffff"];
+  for(let index=0;index<44;index++){
+    const piece=document.createElement("span");
+    piece.style.left=`${Math.random()*100}%`;
+    piece.style.width=`${5+Math.random()*7}px`;
+    piece.style.height=`${8+Math.random()*9}px`;
+    piece.style.backgroundColor=colors[index%colors.length];
+    piece.style.setProperty("--fall-duration",`${2.8+Math.random()*1.8}s`);
+    piece.style.setProperty("--fall-delay",`${Math.random()*.65}s`);
+    piece.style.setProperty("--drift",`${Math.round(Math.random()*120-60)}px`);
+    piece.style.setProperty("--spin",`${Math.round(Math.random()*900-450)}deg`);
+    if(index%3===0)piece.style.borderRadius="50%";
+    rain.appendChild(piece);
+  }
+}
 function vibrate(pattern){
   if(typeof navigator.vibrate==="function")navigator.vibrate(pattern);
 }
@@ -97,7 +116,7 @@ function makeCard(item,index){
 function startGame(){
   clearGameTimers();
   first=second=null;locked=false;opportunities=INITIAL_OPPORTUNITIES;hints=MAX_HINTS;pairs=0;moves=0;seconds=0;started=false;
-  $("overlay").classList.remove("show");$("playAgain").hidden=false;
+  $("overlay").classList.remove("show","victory");$("confettiRain").replaceChildren();$("prize").hidden=true;$("playAgain").hidden=false;
   renderRound(chooseSportsForGame());
 }
 function renderRound(roundSports){
@@ -162,13 +181,16 @@ function finish(won){
   locked=true;updateHintControl();if(clock)clearInterval(clock);
   $("resultEmoji").textContent=victory?"🏆🐆":"💪🐆";
   $("resultEyebrow").textContent=victory?"MISIÓN COMPLETADA":"RETO TERMINADO";
-  $("resultTitle").textContent=victory?"¡RONDA COMPLETADA!":"¡Buen intento!";
+  $("resultTitle").textContent=victory?"¡Recompensa obtenida!":"¡Buen intento!";
   $("resultText").textContent=victory?"Parejas encontradas: 8/8. ¡Cecyto celebra contigo!":"Esta partida terminó. ¡Cada intento es una nueva oportunidad!";
   $("prize").hidden=!victory;
   $("finalTime").textContent=formatTime(seconds);$("finalMoves").textContent=moves;
   $("playAgain").hidden=false;
   $("playAgain").textContent="JUGAR OTRA VEZ";
-  $("overlay").classList.add("show");$("playAgain").focus();beep(won?880:300,.22);
+  $("overlay").classList.toggle("victory",victory);
+  $("overlay").classList.add("show");
+  if(victory)showConfetti();
+  $("playAgain").focus();beep(won?880:300,.22);
 }
 $("restart").addEventListener("click",()=>{vibrate(HAPTIC_PATTERNS.restart);startGame();beep(500,.07);});
 $("playAgain").addEventListener("click",()=>{vibrate(HAPTIC_PATTERNS.restart);startGame();});

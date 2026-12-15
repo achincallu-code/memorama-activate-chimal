@@ -95,15 +95,16 @@
   </div>
 
   <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="confetti-rain" id="confettiRain" aria-hidden="true"></div>
     <div class="modal">
       <div class="confetti" aria-hidden="true">✦　✧　✦</div>
       <div class="result-icon" id="resultEmoji">🏆🐆</div>
       <span class="eyebrow dark-eyebrow" id="resultEyebrow">MISIÓN COMPLETADA</span>
       <h2 id="resultTitle" tabindex="-1">¡Felicidades, ganaste!</h2>
       <p id="resultText">Encontraste todas las parejas deportivas.</p>
+      <img class="prize-image" id="prize" src="assets/tarjeta-recompensa.png" alt="Tarjeta cuadrada de recompensa Cecytem y mazapán" hidden>
       <div class="result-stats"><div><small>TIEMPO</small><b id="finalTime">00:00</b></div><div><small>MOVIMIENTOS</small><b id="finalMoves">0</b></div></div>
-      <div class="prize" id="prize">🍬 ¡Ganaste un mazapán! 🍬</div>
-      <button class="play-btn" id="playAgain" type="button">JUGAR OTRA VEZ <span>↗</span></button>
+      <button class="play-btn" id="playAgain" type="button">JUGAR OTRA VEZ</button>
     </div>
   </div>
   <div class="portrait-notice" role="status" aria-live="polite">
