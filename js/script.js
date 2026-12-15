@@ -32,7 +32,7 @@ const HAPTIC_PATTERNS = {
 let first = null, second = null, locked = false, opportunities = INITIAL_OPPORTUNITIES;
 let hints = MAX_HINTS;
 let pairs = 0, moves = 0, seconds = 0, clock = null, mismatchTimer = null, completionTimer = null;
-let hintTimer = null, soundOn = true, started = false;
+let hintTimer = null, started = false;
 let lastGameSports = [];
 const PAIR_COUNT = 8;
 
@@ -73,16 +73,6 @@ function showConfetti(){
 }
 function vibrate(pattern){
   if(typeof navigator.vibrate==="function")navigator.vibrate(pattern);
-}
-function beep(freq=520,duration=.08){
-  if(!soundOn) return;
-  try{
-    const Ctx=window.AudioContext||window.webkitAudioContext;
-    const ctx=new Ctx(), osc=ctx.createOscillator(), gain=ctx.createGain();
-    osc.frequency.value=freq; osc.type="sine"; gain.gain.value=.045;
-    osc.connect(gain);gain.connect(ctx.destination);osc.start();gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);
-    osc.stop(ctx.currentTime+duration);osc.onended=()=>ctx.close();
-  }catch(e){}
 }
 function setStatus(message,icon="💡"){$("status").innerHTML=`<span class="feedback-icon">${icon}</span><span>${message}</span>`;}
 function formatTime(value){return `${String(Math.floor(value/60)).padStart(2,"0")}:${String(value%60).padStart(2,"0")}`;}
@@ -134,23 +124,28 @@ function flip(card){
   if(locked||card.classList.contains("revealed")||card.classList.contains("matched"))return;
   if(!started){started=true;startClock();}
   card.classList.add("revealed");card.setAttribute("aria-pressed","true");card.setAttribute("aria-label",card.dataset.name);
-  beep(430,.06);
   if(!first){first=card;vibrate(HAPTIC_PATTERNS.tap);return;}
   second=card;moves++;updateStats();
   if(first.dataset.name===second.dataset.name){
     first.classList.add("matched");second.classList.add("matched");
     first.disabled=second.disabled=true;pairs++;opportunities++;
-    const earnedHint=hints<MAX_HINTS;
+    const usedHint=first.dataset.hintUsed==="true"||second.dataset.hintUsed==="true";
+    const earnedHint=!usedHint&&hints<MAX_HINTS;
     if(earnedHint)hints++;
-    beep(760,.13);vibrate(HAPTIC_PATTERNS.match);
+    vibrate(HAPTIC_PATTERNS.match);
     first=second=null;updateStats();updateHintControl();
-    setStatus(earnedHint?"¡Pareja encontrada! Ganaste +1 oportunidad y +1 pista.":"¡Pareja encontrada! Ganaste +1 oportunidad; tienes el máximo de 3 pistas.","✨");
+    const matchMessage=earnedHint
+      ?"¡Pareja encontrada! Ganaste +1 oportunidad y +1 pista."
+      :usedHint
+        ?"¡Pareja encontrada! Ganaste +1 oportunidad; esta pareja ya recibió una pista."
+        :"¡Pareja encontrada! Ganaste +1 oportunidad; tienes el máximo de 3 pistas.";
+    setStatus(matchMessage,"✨");
     if(pairs===PAIR_COUNT){
       locked=true;updateHintControl();
       clearInterval(clock);completionTimer=setTimeout(()=>finish(true),650);
     }
   }else{
-    opportunities=Math.max(0,opportunities-1);updateStats();locked=true;updateHintControl();beep(220,.16);vibrate(HAPTIC_PATTERNS.mismatch);
+    opportunities=Math.max(0,opportunities-1);updateStats();locked=true;updateHintControl();vibrate(HAPTIC_PATTERNS.mismatch);
     setStatus(opportunities===0?"¡Última oportunidad!":"¡Casi! Fíjate bien en las tarjetas.","👀");
     mismatchTimer=setTimeout(()=>{
       if(opportunities===0){finish(false);return;}
@@ -167,8 +162,8 @@ function showHint(){
   const pair=hidden.filter(c=>c.dataset.name===name).slice(0,2);
   if(pair.length!==2)return;
   hints--;locked=true;updateHintControl();
-  pair.forEach(c=>{c.classList.add("revealed","hinted");c.setAttribute("aria-label",c.dataset.name);});
-  setStatus("¡Pista activada! Observa estas dos tarjetas.","✨");beep(650,.12);vibrate(HAPTIC_PATTERNS.hint);
+  pair.forEach(c=>{c.dataset.hintUsed="true";c.classList.add("revealed","hinted");c.setAttribute("aria-label",c.dataset.name);});
+  setStatus("¡Pista activada! Observa estas dos tarjetas.","✨");vibrate(HAPTIC_PATTERNS.hint);
   hintTimer=setTimeout(()=>{
     pair.forEach(c=>{c.classList.remove("revealed","hinted");c.setAttribute("aria-label","Tarjeta oculta");});
     locked=false;updateHintControl();setStatus("Ahora encuentra la pareja por tu cuenta.","🧠");
@@ -190,9 +185,9 @@ function finish(won){
   $("overlay").classList.toggle("victory",victory);
   $("overlay").classList.add("show");
   if(victory)showConfetti();
-  $("playAgain").focus();beep(won?880:300,.22);
+  $("playAgain").focus();
 }
-$("restart").addEventListener("click",()=>{vibrate(HAPTIC_PATTERNS.restart);startGame();beep(500,.07);});
+$("restart").addEventListener("click",()=>{vibrate(HAPTIC_PATTERNS.restart);startGame();});
 $("playAgain").addEventListener("click",()=>{vibrate(HAPTIC_PATTERNS.restart);startGame();});
 $("menuBtn").addEventListener("click",()=>{
   vibrate(HAPTIC_PATTERNS.button);
@@ -202,16 +197,7 @@ $("menuBtn").addEventListener("click",()=>{
   $("startButton").focus();
 });
 $("hintBtn").addEventListener("click",showHint);
-$("soundToggle").addEventListener("click",()=>{
-  vibrate(HAPTIC_PATTERNS.button);
-  soundOn=!soundOn;
-  const soundToggle=$("soundToggle");
-  soundToggle.classList.toggle("is-muted",!soundOn);
-  soundToggle.setAttribute("aria-label",soundOn?"Desactivar sonido":"Activar sonido");
-  soundToggle.setAttribute("aria-pressed",String(soundOn));
-  soundToggle.title=soundOn?"Desactivar sonido":"Activar sonido";
-  if(soundOn)beep(600,.08);
-});
+$("soundToggle").addEventListener("click",()=>vibrate(HAPTIC_PATTERNS.button));
 $("startButton").addEventListener("click",()=>{
   vibrate(HAPTIC_PATTERNS.button);
   $("startScreen").hidden=true;
