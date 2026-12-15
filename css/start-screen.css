@@ -8,6 +8,6 @@
 .start-button:hover{transform:translateY(-2px);box-shadow:0 8px 0 #db8059,0 16px 28px #09051a66}
 .start-button:focus-visible{outline:3px solid #fff;outline-offset:5px}
 .start-button span{font-size:1.25rem}
-@media(max-width:650px){.start-art img{object-fit:fill;object-position:center}}
+@media(max-width:660px){.start-art img{object-fit:fill;object-position:center}}
 @keyframes startReveal{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.start-card,.start-button{animation:none;transition:none}}
